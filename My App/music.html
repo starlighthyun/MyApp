@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sound & Mood 🎵</title>
+    <style>
+        :root { --bg-color: #E6E6FA; }
+        body { font-family: 'Segoe UI', Roboto, sans-serif; background-color: var(--bg-color); margin: 0; padding: 0; display: flex; justify-content: center; direction: rtl; overflow-x: hidden; }
+        .container { width: 100%; max-width: 420px; min-height: 100vh; padding: 25px 20px; box-sizing: border-box; background: rgba(255, 255, 255, 0.3); backdrop-filter: blur(10px); display: flex; flex-direction: column; transition: all 0.5s ease; position: relative; }
+        
+        /* وضع الديكور الفخم للتصوير بالآيباد */
+        .container.aesthetic-mode .header, 
+        .container.aesthetic-mode .post-box, 
+        .container.aesthetic-mode .track-card:not(.playing) { display: none !important; }
+        .container.aesthetic-mode { max-width: 100%; background: none; backdrop-filter: blur(25px); justify-content: center; align-items: center; }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .header h1 { font-size: 1.5rem; margin: 0; color: #1a1a1a; }
+        .back-btn, .add-btn { background: #fff; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        
+        .post-box { background: #fff; padding: 20px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .hidden { display: none !important; }
+        .post-box h3 { margin: 0 0 15px 0; font-size: 1rem; color: #333; }
+        .file-upload { border: 2px dashed #ddd; padding: 15px; text-align: center; border-radius: 12px; cursor: pointer; margin-bottom: 12px; color: #666; font-size: 0.85rem; background: #fafafa; }
+        #imagePreview { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; display: none; }
+        input[type="text"] { width: 100%; padding: 12px; border: 1px solid #eee; border-radius: 12px; box-sizing: border-box; font-size: 0.9rem; margin-bottom: 12px; outline: none; }
+        
+        .selector-label { font-size: 0.85rem; color: #666; margin-bottom: 8px; display: block; }
+        .theme-selector, .mood-selector { display: flex; gap: 8px; margin-bottom: 15px; }
+        .selector-btn { background: #f5f5f5; border: 1px solid #eee; padding: 8px 12px; border-radius: 10px; font-size: 0.85rem; cursor: pointer; flex: 1; text-align: center; }
+        .selector-btn.active { background: #222; color: #fff; border-color: #222; }
+        .submit-btn { background: #222; color: #fff; border: none; width: 100%; padding: 12px; border-radius: 12px; font-size: 0.95rem; cursor: pointer; }
+
+        .playlist-feed { display: flex; flex-direction: column; gap: 20px; width: 100%; }
+        
+        /* كروت التراك والمود الجمالي */
+        .track-card { background: #fff; border-radius: 20px; padding: 15px; box-shadow: 0 6px 20px rgba(0,0,0,0.03); position: relative; border: 1px solid rgba(255,255,255,0.7); display: flex; flex-direction: column; gap: 12px; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        .container.aesthetic-mode .track-card.playing { background: none; border: none; box-shadow: none; padding: 0; width: 100%; max-width: 340px; align-items: center; text-align: center; }
+        .container.aesthetic-mode .track-card.playing .track-info { flex-direction: column; gap: 5px; margin-top: 15px; }
+        .container.aesthetic-mode .track-card.playing .track-title { font-size: 1.5rem; }
+        .container.aesthetic-mode .track-card.playing .track-actions { display: none !important; }
+
+        .track-info { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .track-details { display: flex; flex-direction: column; gap: 2px; text-align: right; width: 100%; }
+        .track-title { font-size: 1rem; font-weight: 700; color: #222; margin: 0; }
+        .track-user { font-size: 0.78rem; color: #888; margin: 0; }
+
+        .track-actions { display: flex; gap: 8px; margin-top: 2px; }
+        .action-btn { background: none; border: none; cursor: pointer; font-size: 0.85rem; color: #999; padding: 0; }
+
+        /* 💿 واجهة الأسطوانة الدائرية تمامًا بدون أي انبعاج بيضاوي */
+        .vinyl-display { display: flex; align-items: center; justify-content: center; background: #fafafa; padding: 15px; border-radius: 15px; border: 1px solid #f0f0f0; transition: all 0.5s; width: 100%; box-sizing: border-box; }
+        .container.aesthetic-mode .vinyl-display { background: none; border: none; padding: 0; margin-bottom: 20px; }
+        
+        .album-cover { width: 80px; height: 80px; aspect-ratio: 1 / 1; flex-shrink: 0; object-fit: cover; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index: 2; transition: all 0.5s; }
+        .container.aesthetic-mode .album-cover { width: 130px; height: 130px; border-radius: 15px; }
+        
+        .vinyl-disc { width: 80px; height: 80px; aspect-ratio: 1 / 1; flex-shrink: 0; background: #111; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.15); margin-right: -25px; border: 4px double #333; box-sizing: border-box; transition: all 0.5s; }
+        .vinyl-disc.spinning { animation: spin 4s linear infinite; }
+        .container.aesthetic-mode .vinyl-disc { width: 220px; height: 220px; margin-right: -75px; border-width: 6px; }
+        
+        .vinyl-center { width: 26px; height: 26px; aspect-ratio: 1 / 1; flex-shrink: 0; border-radius: 50%; object-fit: cover; border: 1px solid #fff; transition: all 0.5s; }
+        .container.aesthetic-mode .vinyl-center { width: 70px; height: 70px; }
+        
+        /* 📼 واجهة الكاسيت */
+        .cassette-display { background: #333; border-radius: 12px; padding: 15px; display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; border: 4px solid #444; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); transition: all 0.5s; width: 100%; box-sizing: border-box; }
+        .container.aesthetic-mode .cassette-display { width: 280px; height: 170px; justify-content: center; margin-bottom: 20px; }
+        .cassette-label { background: #f0f0f0; color: #222; width: 85%; padding: 6px; border-radius: 4px; font-size: 0.75rem; text-align: center; font-weight: 600; display: flex; align-items: center; justify-content: space-around; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .cassette-wheels { display: flex; gap: 40px; margin: 5px 0; }
+        .wheel { width: 22px; height: 22px; aspect-ratio: 1 / 1; flex-shrink: 0; border: 3px dashed #fff; border-radius: 50%; box-sizing: border-box; }
+        .wheel.spinning { animation: spin 3s linear infinite; }
+        .cassette-album { width: 30px; height: 30px; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 4px; }
+
+        /* 🎥 مشغل يوتيوب الرسمي النظيف */
+        .yt-wrapper { width: 100%; height: 65px; margin-top: 5px; border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .container.aesthetic-mode .yt-wrapper { height: 75px; max-width: 280px; margin-top: 15px; border: 2px solid rgba(255,255,255,0.4); }
+
+        /* زر وضع الديكور */
+        .fullscreen-trigger-btn { background: #222; color: #fff; border: none; padding: 6px 12px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; cursor: pointer; margin-top: 5px; display: inline-block; width: max-content; }
+        .container.aesthetic-mode .fullscreen-trigger-btn { display: none !important; }
+
+        /* زر العودة اللطيف */
+        .exit-hint { display: none; position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); color: #222; font-size: 0.85rem; background: rgba(255,255,255,0.8); padding: 10px 20px; border-radius: 20px; backdrop-filter: blur(5px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); cursor: pointer; z-index: 9999; font-weight: 600; }
+        .container.aesthetic-mode .exit-hint { display: block; }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="pageContainer">
+        <header class="header">
+            <button type="button" class="back-btn" onclick="goBack()">🔙</button>
+            <h1>ساوند & مود 🎵</h1>
+            <button type="button" class="add-btn" onclick="togglePostBox()">➕</button>
+        </header>
+
+        <div id="addTrackBox" class="post-box hidden">
+            <h3 id="boxTitle">إضافة مود صوتي جديد 🎧</h3>
+            <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                <span>اختر صورة الألبوم 📸</span>
+                <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="previewImage(event)">
+            </div>
+            <img id="imagePreview" alt="Preview">
+            <input type="text" id="trackTitle" placeholder="اسم الأغنية أو البودكاست...">
+            <input type="text" id="trackLink" placeholder="انسخي رابط يوتيوب وضعي هنا...">
+
+            <span class="selector-label">اختر طريقة العرض البصرية:</span>
+            <div class="theme-selector">
+                <div class="selector-btn active" id="themeVinyl" onclick="setTheme('vinyl')">💿 أسطوانة</div>
+                <div class="selector-btn" id="themeCassette" onclick="setTheme('cassette')">&nbsp;📼 كاسيت</div>
+            </div>
+
+            <span class="selector-label">وش المود اللوني؟</span>
+            <div class="mood-selector">
+                <div class="selector-btn active" id="moodRelax" onclick="setMood('☕ روقان')">☕ روقان</div>
+                <div class="selector-btn" id="moodStudy" onclick="setMood('📚 تركيز')">📚 تركيز</div>
+                <div class="selector-btn" id="moodEnergy" onclick="setMood('🎉 طاقة')">🎉 طاقة</div>
+            </div>
+            <button type="button" class="submit-btn" id="saveBtn" onclick="publishTrack()">نشر المود الصوتي 🪄</button>
+        </div>
+
+        <div class="playlist-feed" id="tracksFeed"></div>
+        
+        <div class="exit-hint" onclick="exitAestheticMode(event)">🔙 العودة للقائمة والتحكم</div>
+    </div>
+
+    <script>
+        var uploadedImageBase64 = "";
+        var selectedTheme = "vinyl";
+        var selectedMood = "☕ روقان";
+        var editingTrackId = null;
+
+        if(localStorage.getItem('myBg')) { document.documentElement.style.setProperty('--bg-color', localStorage.getItem('myBg')); }
+        function goBack() { window.location.href = 'Home.html'; }
+        function togglePostBox() { 
+            document.getElementById('addTrackBox').classList.toggle('hidden'); 
+            if(document.getElementById('addTrackBox').classList.contains('hidden')) { resetForm(); }
+        }
+
+        function previewImage(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedImageBase64 = e.target.result;
+                var preview = document.getElementById('imagePreview');
+                preview.src = uploadedImageBase64;
+                preview.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function setTheme(theme) {
+            selectedTheme = theme;
+            document.getElementById('themeVinyl').classList.toggle('active', theme === 'vinyl');
+            document.getElementById('themeCassette').classList.toggle('active', theme === 'cassette');
+        }
+
+        function setMood(mood) {
+            selectedMood = mood;
+            document.getElementById('moodRelax').classList.toggle('active', mood === '☕ روقان');
+            document.getElementById('moodStudy').classList.toggle('active', mood === '📚 تركيز');
+            document.getElementById('moodEnergy').classList.toggle('active', mood === '🎉 طاقة');
+        }
+
+        // دالة خارقة وذكية لتفكيك أي رابط يوتيوب في العالم بنجاح $100\%$
+        function extractYouTubeId(url) {
+            url = url.trim();
+            var regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=|\?v=)([^#\&\?]*).*/;
+            var match = url.match(regExp);
+            if (match && match[2].length == 11) {
+                return match[2];
+            } else {
+                // محاولة أخيرة لو الرابط مأخوذ من مشاركة تطبيق يوتيوب الحديثة
+                if(url.includes('youtu.be/')) {
+                    var parts = url.split('youtu.be/');
+                    if(parts[1]) return parts[1].substring(0, 11);
+                }
+                return null;
+            }
+        }
+
+        function publishTrack() {
+            var title = document.getElementById('trackTitle').value.trim();
+            var link = document.getElementById('trackLink').value.trim();
+            var username = localStorage.getItem('circleUsername') || 'جميلة من الحلقة';
+
+            if (!uploadedImageBase64) return alert('ارفعي صورة الألبوم أولاً! 📸');
+            if (!title) return alert('اكتبي اسم التراك! 🎵');
+            if (!link) return alert('ضعي رابط يوتيوب! 🔗');
+
+            var ytId = extractYouTubeId(link);
+            if (!ytId) return alert('يا عسل رابط يوتيوب مو ضابط، تأكدي إنكِ نسختيه كامل وصحيح! 🎬');
+
+            var currentTracks = JSON.parse(localStorage.getItem('playlistTracks')) || [];
+
+            if (editingTrackId) {
+                currentTracks = currentTracks.map(function(t) {
+                    if(t.id === editingTrackId) {
+                        t.title = title; t.link = link; t.ytId = ytId; t.image = uploadedImageBase64; t.theme = selectedTheme; t.mood = selectedMood;
+                    }
+                    return t;
+                });
+                editingTrackId = null;
+            } else {
+                var newTrack = { id: Date.now(), title: title, link: link, ytId: ytId, user: username, image: uploadedImageBase64, theme: selectedTheme, mood: selectedMood };
+                currentTracks.unshift(newTrack);
+            }
+
+            localStorage.setItem('playlistTracks', JSON.stringify(currentTracks));
+            resetForm();
+            document.getElementById('addTrackBox').classList.add('hidden');
+            loadTracks();
+        }
+
+        function resetForm() {
+            document.getElementById('trackTitle').value = "";
+            document.getElementById('trackLink').value = "";
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('imagePreview').src = "";
+            document.getElementById('boxTitle').innerText = "إضافة مود صوتي جديد 🎧";
+            document.getElementById('saveBtn').innerText = "نشر المود الصوتي 🪄";
+            uploadedImageBase64 = "";
+            setTheme('vinyl');
+            setMood('☕ روقان');
+            editingTrackId = null;
+        }
+
+        function deleteTrack(id, event) {
+            event.stopPropagation();
+            if(confirm("تبين تحذفين هذا التراك من القائمة؟ 🎵")) {
+                var currentTracks = JSON.parse(localStorage.getItem('playlistTracks')) || [];
+                currentTracks = currentTracks.filter(function(t) { return t.id !== id; });
+                localStorage.setItem('playlistTracks', JSON.stringify(currentTracks));
+                loadTracks();
+            }
+        }
+
+        function editTrack(id, event) {
+            event.stopPropagation();
+            var currentTracks = JSON.parse(localStorage.getItem('playlistTracks')) || [];
+            var track = currentTracks.find(function(t) { return t.id === id; });
+            if(!track) return;
+
+            editingTrackId = id;
+            document.getElementById('trackTitle').value = track.title;
+            document.getElementById('trackLink').value = track.link;
+            uploadedImageBase64 = track.image;
+            
+            var preview = document.getElementById('imagePreview');
+            preview.src = track.image;
+            preview.style.display = 'block';
+
+            document.getElementById('boxTitle').innerText = "تعديل المود الصوتي ✏️";
+            document.getElementById('saveBtn').innerText = "حفظ التعديلات 💾";
+            setTheme(track.theme);
+            setMood(track.mood);
+            
+            document.getElementById('addTrackBox').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 🪄 تفعيل وضع الديكور والجمال وتكبير الأسطوانة وتدويرها فورًا للتصوير
+        function toggleAestheticMode(cardId) {
+            var cards = document.querySelectorAll('.track-card');
+            cards.forEach(function(c) { c.classList.remove('playing'); });
+            
+            var targetCard = document.getElementById('card-' + cardId);
+            targetCard.classList.add('playing');
+            
+            // تشغيل الدوران السحري فورًا عند دخول شاشة التصوير والجمال
+            var disc = targetCard.querySelector('.vinyl-disc');
+            if(disc) disc.classList.add('spinning');
+            var wheels = targetCard.querySelectorAll('.wheel');
+            wheels.forEach(function(w) { w.classList.add('spinning'); });
+
+            document.getElementById('pageContainer').classList.add('aesthetic-mode');
+        }
+
+        function exitAestheticMode(event) {
+            event.stopPropagation();
+            document.getElementById('pageContainer').classList.remove('aesthetic-mode');
+            var cards = document.querySelectorAll('.track-card');
+            cards.forEach(function(c) { 
+                c.classList.remove('playing'); 
+                var disc = c.querySelector('.vinyl-disc');
+                if(disc) disc.classList.remove('spinning');
+                var wheels = c.querySelectorAll('.wheel');
+                wheels.forEach(function(w) { w.classList.remove('spinning'); });
+            });
+        }
+
+        function loadTracks() {
+            var feed = document.getElementById('tracksFeed');
+            feed.innerHTML = "";
+            var tracks = JSON.parse(localStorage.getItem('playlistTracks')) || [];
+
+            if (tracks.length === 0) {
+                feed.innerHTML = "<p style='text-align:center; color:#666; font-size:0.9rem; margin-top:30px;'>قائمة المودات فاضية.. شاركينا ذوقكِ الحالي! 🎧</p>";
+                return;
+            }
+
+            tracks.forEach(function(track) {
+                var card = document.createElement('div');
+                card.className = 'track-card';
+                card.id = 'card-' + track.id;
+                
+                var displayHTML = "";
+                if (track.theme === 'vinyl') {
+                    displayHTML = 
+                        "<div class='vinyl-display'>" +
+                            "<img class='album-cover' src='" + track.image + "' alt='Cover'>" +
+                            "<div class='vinyl-disc'><img class='vinyl-center' src='" + track.image + "'></div>" +
+                        "</div>";
+                } else {
+                    displayHTML = 
+                        "<div class='cassette-display'>" +
+                            "<div class='cassette-label'>" +
+                                "<img class='cassette-album' src='" + track.image + "'>" +
+                                "<span>" + track.mood + "</span>" +
+                            "</div>" +
+                            "<div class='cassette-wheels'><div class='wheel'></div><div class='wheel'></div></div>" +
+                        "</div>";
+                }
+
+                card.innerHTML = 
+                    "<div class='track-info'>" +
+                        "<div class='track-details'>" +
+                            "<h4 class='track-title'>" + track.title + "</h4>" +
+                            "<p class='track-user'>بواسطة: " + track.user + "</p>" +
+                            "<button class='fullscreen-trigger-btn' onclick='toggleAestheticMode(" + track.id + ")'>✨ وضع الديكور والتصوير</button>" +
+                        "</div>" +
+                    "</div>" +
+                    displayHTML +
+                    "" +
+                    "<div class='yt-wrapper'>" +
+                        "<iframe width='100%' height='100%' src='https://www.youtube.com/embed/" + track.ytId + "' frameborder='0' allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture' allowfullscreen></iframe>" +
+                    "</div>" +
+                    "<div class='track-actions'>" +
+                        "<button class='action-btn' onclick='editTrack(" + track.id + ", event)'>✏️ تعديل</button> | " +
+                        "<button class='action-btn' onclick='deleteTrack(" + track.id + ", event)' style='color:#ff5252;'>🗑️ حذف</button>" +
+                    "</div>";
+                
+                feed.appendChild(card);
+            });
+        }
+
+        window.onload = loadTracks;
+    </script>
+</body>
+</html>

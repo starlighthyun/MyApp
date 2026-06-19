@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Books 📚</title>
+    <style>
+        :root { var(--bg-color): #E6E6FA; }
+        body { font-family: 'Segoe UI', Roboto, sans-serif; background-color: #E6E6FA; margin: 0; padding: 0; display: flex; justify-content: center; direction: rtl; overflow-x: hidden; }
+        .container { width: 100%; max-width: 420px; min-height: 100vh; padding: 25px 20px; box-sizing: border-box; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); display: flex; flex-direction: column; position: relative; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; z-index: 10; }
+        .header h1 { font-size: 1.5rem; margin: 0; color: #1a1a1a; }
+        .back-btn, .add-btn { background: #fff; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .post-box { background: #fff; padding: 20px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); margin-bottom: 25px; z-index: 11; position: relative; }
+        .hidden { display: none !important; }
+        .post-box h3 { margin: 0 0 15px 0; font-size: 1rem; color: #333; }
+        .file-upload { border: 2px dashed #ddd; padding: 18px; text-align: center; border-radius: 12px; cursor: pointer; margin-bottom: 12px; color: #666; font-size: 0.85rem; background: #fafafa; }
+        #imagePreview { width: 100%; max-height: 160px; object-fit: contain; border-radius: 8px; margin-bottom: 12px; display: none; }
+        input[type="text"] { width: 100%; padding: 12px; border: 1px solid #eee; border-radius: 12px; box-sizing: border-box; font-size: 0.9rem; margin-bottom: 12px; outline: none; }
+        textarea { width: 100%; height: 70px; padding: 12px; border: 1px solid #eee; border-radius: 12px; box-sizing: border-box; resize: none; font-size: 0.9rem; outline: none; font-family: inherit; margin-bottom: 12px; }
+        .stars-rating { display: flex; gap: 5px; font-size: 1.4rem; cursor: pointer; margin-bottom: 15px; direction: ltr; justify-content: flex-end; }
+        .star { color: #ccc; }
+        .star.active { color: #FFD700; }
+        .submit-btn { background: #222; color: #fff; border: none; width: 100%; padding: 12px; border-radius: 12px; font-size: 0.95rem; cursor: pointer; }
+        
+        .library-shelf { border-bottom: 14px solid #d7ccc8; box-shadow: 0 4px 10px rgba(0,0,0,0.08); padding: 10px 10px 0 10px; margin-bottom: 45px; display: flex; gap: 12px; align-items: flex-end; justify-content: flex-start; min-height: 130px; }
+        .book-spine { width: 34px; height: 120px; background-color: #fff; border-radius: 5px 5px 0 0; cursor: pointer; box-shadow: -3px 0 5px rgba(0,0,0,0.1), 2px 0 5px rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center; transition: transform 0.2s; position: relative; border-left: 4px solid rgba(0,0,0,0.06); }
+        .book-spine:hover { transform: translateY(-8px); }
+        .book-spine:nth-child(3n+1) { background-color: #ffcdd2; }
+        .book-spine:nth-child(3n+2) { background-color: #c8e6c9; }
+        .book-spine:nth-child(3n+3) { background-color: #bbdefb; }
+        .spine-title { writing-mode: vertical-rl; text-orientation: mixed; font-size: 0.78rem; color: #333; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 100px; }
+        
+        .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); z-index: 20; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .overlay.active { opacity: 1; pointer-events: auto; }
+        .magic-book-container { width: 240px; height: 350px; perspective: 1000px; cursor: pointer; position: relative; }
+        .magic-book { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 20px 40px rgba(0,0,0,0.3); border-radius: 12px; }
+        .magic-book.flipped { transform: rotateY(180deg); }
+        .book-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 12px; overflow: hidden; }
+        .book-front { background: #fff; display: flex; align-items: center; justify-content: center; }
+        .book-cover-img { width: 100%; height: 100%; object-fit: cover; }
+        
+        /* الصفحة الداخلية للكتاب */
+        .book-back { background: #fff; transform: rotateY(180deg); padding: 22px 18px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; border-left: 8px solid rgba(0,0,0,0.05); }
+        .inner-title { font-size: 1.05rem; margin: 0 0 8px 0; color: #1a1a1a; font-weight: 700; text-align: center; border-bottom: 1px dashed #ddd; padding-bottom: 6px; }
+        .inner-review { font-size: 0.88rem; color: #444; line-height: 1.5; margin: 0; flex-grow: 1; overflow-y: auto; text-align: right; }
+        .inner-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f0f0f0; padding-top: 8px; margin-top: 8px; }
+        .inner-user { font-size: 0.75rem; color: #888; font-weight: 500; }
+        .inner-stars { font-size: 0.9rem; color: #FFD700; }
+        
+        /* أزرار الحذف والتعديل داخل الصفحة المقلوبة السحرية */
+        .inner-actions { display: flex; justify-content: center; gap: 15px; margin-bottom: 5px; border-bottom: 1px solid #f9f9f9; padding-bottom: 5px; }
+        .book-action-btn { background: #f5f5f5; border: none; padding: 4px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 500; }
+        .book-action-btn:hover { background: #e0e0e0; }
+
+        .hint-text { position: absolute; bottom: -35px; left: 0; right: 0; text-align: center; color: #fff; font-size: 0.8rem; opacity: 0.8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <button type="button" class="back-btn" onclick="goBack()">🔙</button>
+            <h1>المكتبة السحرية 📚</h1>
+            <button type="button" class="add-btn" onclick="togglePostBox()">➕</button>
+        </header>
+
+        <div id="addBookBox" class="post-box hidden">
+            <h3 id="boxTitle">إضافة كتاب للرفوف 🪄</h3>
+            <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                <span>اختر غلاف الكتاب 📸</span>
+                <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="previewImage(event)">
+            </div>
+            <img id="imagePreview" alt="معاينة الغلاف">
+            <input type="text" id="bookTitle" placeholder="اسم الكتاب...">
+            <textarea id="bookReview" placeholder="وش انطباعكِ وصراحتكِ عن الكتاب؟... ♡"></textarea>
+            <div class="stars-rating">
+                <span class="star" onclick="setRating(5)">★</span>
+                <span class="star" onclick="setRating(4)">★</span>
+                <span class="star" onclick="setRating(3)">★</span>
+                <span class="star" onclick="setRating(2)">★</span>
+                <span class="star" onclick="setRating(1)">★</span>
+            </div>
+            <button type="button" class="submit-btn" id="saveBtn" onclick="publishBook()">صفّ الكتاب بالرف ✨</button>
+        </div>
+
+        <div id="libraryShelvesContainer"></div>
+    </div>
+
+    <div id="bookOverlay" class="overlay" onclick="closeMagicBook(event)">
+        <div class="magic-book-container" onclick="flipBook(event)">
+            <div id="magicBookCard" class="magic-book">
+                <div class="book-face book-front">
+                    <img id="popupCover" class="book-cover-img" src="" alt="Cover">
+                </div>
+                <div class="book-face book-back">
+                    <h3 id="popupTitle" class="inner-title">اسم الكتاب</h3>
+                    
+                    <div class="inner-actions">
+                        <button class="book-action-btn" id="editBookBtn">✏️ تعديل</button>
+                        <button class="book-action-btn" id="deleteBookBtn" style="color:red;">🗑️ حذف</button>
+                    </div>
+
+                    <p id="popupReview" class="inner-review">الرأي هنا...</p>
+                    <div class="inner-footer">
+                        <span id="popupUser" class="inner-user">بواسطة: ديمي</span>
+                        <span id="popupStars" class="inner-stars">★★★★★</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hint-text">اضغطي لتقليب الصفحة 👆🏻 (اضغطي خارجاً للإغلاق)</div>
+        </div>
+    </div>
+
+    <script>
+        var selectedRating = 0;
+        var uploadedImageBase64 = "";
+        var editingBookId = null;
+
+        if(localStorage.getItem('myBg')) { document.documentElement.style.setProperty('--bg-color', localStorage.getItem('myBg')); }
+        function goBack() { window.location.href = 'Home.html'; }
+        
+        function togglePostBox() { 
+            document.getElementById('addBookBox').classList.toggle('hidden'); 
+            if(document.getElementById('addBookBox').classList.contains('hidden')) { resetForm(); }
+        }
+
+        function setRating(rating) {
+            selectedRating = rating;
+            var stars = document.querySelectorAll('.star');
+            stars.forEach(function(star, index) {
+                var starValue = 5 - index;
+                if(starValue <= rating) { star.classList.add('active'); } 
+                else { star.classList.remove('active'); }
+            });
+        }
+
+        function previewImage(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedImageBase64 = e.target.result;
+                var preview = document.getElementById('imagePreview');
+                preview.src = uploadedImageBase64;
+                preview.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function publishBook() {
+            var titleText = document.getElementById('bookTitle').value.trim();
+            var reviewText = document.getElementById('bookReview').value.trim();
+            var username = localStorage.getItem('circleUsername') || 'جميلة من الحلقة';
+
+            if (!uploadedImageBase64) return alert('ارفعي غلاف الكتاب أولاً! 📚');
+            if (!titleText) return alert('يرجى كتابة اسم الكتاب! 📝');
+            if (!reviewText) return alert('اكتبي مراجعتكِ! ✍🏻');
+            if (selectedRating === 0) return alert('اعطي تقييم النجوم! ⭐');
+
+            var currentBooks = JSON.parse(localStorage.getItem('libraryBooks')) || [];
+
+            if (editingBookId) {
+                currentBooks = currentBooks.map(function(b) {
+                    if(b.id === editingBookId) {
+                        b.title = titleText;
+                        b.text = reviewText;
+                        b.rating = selectedRating;
+                        b.image = uploadedImageBase64;
+                    }
+                    return b;
+                });
+                editingBookId = null;
+            } else {
+                var newBook = { id: Date.now(), title: titleText, user: username, image: uploadedImageBase64, text: reviewText, rating: selectedRating };
+                currentBooks.unshift(newBook);
+            }
+
+            localStorage.setItem('libraryBooks', JSON.stringify(currentBooks));
+            resetForm();
+            document.getElementById('addBookBox').classList.add('hidden');
+            loadLibrary();
+        }
+
+        function resetForm() {
+            document.getElementById('bookTitle').value = "";
+            document.getElementById('bookReview').value = "";
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('imagePreview').src = "";
+            document.getElementById('boxTitle').innerText = "إضافة كتاب للرفوف 🪄";
+            document.getElementById('saveBtn').innerText = "صفّ الكتاب بالرف ✨";
+            uploadedImageBase64 = "";
+            setRating(0);
+            editingBookId = null;
+        }
+
+        function loadLibrary() {
+            var container = document.getElementById('libraryShelvesContainer');
+            container.innerHTML = "";
+            var books = JSON.parse(localStorage.getItem('libraryBooks')) || [];
+
+            if (books.length === 0) {
+                container.innerHTML = "<p style='text-align:center; color:#666; font-size:0.9rem; margin-top:40px;'>مكتبتكم فارغة.. 🪄</p>";
+                return;
+            }
+
+            var shelf = document.createElement('div');
+            shelf.className = 'library-shelf';
+            container.appendChild(shelf);
+
+            books.forEach(function(book, index) {
+                if (index > 0 && index % 6 === 0) {
+                    shelf = document.createElement('div');
+                    shelf.className = 'library-shelf';
+                    container.appendChild(shelf);
+                }
+                var spine = document.createElement('div');
+                spine.className = 'book-spine';
+                spine.innerHTML = "<div class='spine-title'>" + book.title + "</div>";
+                spine.onclick = function() { openMagicBook(book); };
+                shelf.appendChild(spine);
+            });
+        }
+
+        function openMagicBook(book) {
+            document.getElementById('popupCover').src = book.image;
+            document.getElementById('popupTitle').innerText = book.title;
+            document.getElementById('popupReview').innerText = book.text;
+            document.getElementById('popupUser').innerText = "بواسطة: " + book.user + " ♡";
+            document.getElementById('popupStars').innerText = "★".repeat(book.rating) + "☆".repeat(5 - book.rating);
+
+            // نربط أزرار التحكم بـ الـ ID حق الكتاب الحالي
+            document.getElementById('deleteBookBtn').onclick = function(e) { e.stopPropagation(); deleteBook(book.id); };
+            document.getElementById('editBookBtn').onclick = function(e) { e.stopPropagation(); editBook(book.id); };
+
+            document.getElementById('magicBookCard').classList.remove('flipped');
+            document.getElementById('bookOverlay').classList.add('active');
+        }
+
+        function deleteBook(id) {
+            if(confirm("متأكدة تبين تحذفين هذا الكتاب من الرفوف؟ 🪵")) {
+                var currentBooks = JSON.parse(localStorage.getItem('libraryBooks')) || [];
+                currentBooks = currentBooks.filter(function(b) { return b.id !== id; });
+                localStorage.setItem('libraryBooks', JSON.stringify(currentBooks));
+                document.getElementById('bookOverlay').classList.remove('active');
+                loadLibrary();
+            }
+        }
+
+        function editBook(id) {
+            var currentBooks = JSON.parse(localStorage.getItem('libraryBooks')) || [];
+            var book = currentBooks.find(function(b) { return b.id === id; });
+            if(!book) return;
+
+            editingBookId = id;
+            document.getElementById('bookTitle').value = book.title;
+            document.getElementById('bookReview').value = book.text;
+            uploadedImageBase64 = book.image;
+            
+            var preview = document.getElementById('imagePreview');
+            preview.src = book.image;
+            preview.style.display = 'block';
+
+            document.getElementById('boxTitle').innerText = "تعديل بيانات الكتاب ✏️";
+            document.getElementById('saveBtn').innerText = "حفظ التعديلات في الرف 💾";
+            setRating(book.rating);
+            
+            document.getElementById('bookOverlay').classList.remove('active');
+            document.getElementById('addBookBox').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function flipBook(event) { event.stopPropagation(); document.getElementById('magicBookCard').classList.toggle('flipped'); }
+        function closeMagicBook(event) { document.getElementById('bookOverlay').classList.remove('active'); }
+
+        window.onload = loadLibrary;
+    </script>
+</body>
+</html>

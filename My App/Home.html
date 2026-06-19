@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Circle ✨</title>
+    <link rel="stylesheet" href="Home.css">
+</head>
+<body>
+
+    <div id="nameScreen" class="screen name-gate">
+        <div class="welcome-card">
+            <span class="welcome-emoji">✨</span>
+            <h1>The Circle</h1>
+            <p>مرحباً بكِ في التطبيق، يرجى كتابة اسمكِ:</p>
+            <input type="text" id="usernameInput" placeholder="اسمكِ هنا...">
+            <button type="button" class="btn-enter" onclick="saveName()">دخول</button>
+        </div>
+    </div>
+
+    <div id="homeScreen" class="screen hidden">
+        
+        <header class="main-header">
+            <div class="avatars-group">
+                <div class="avatar-circle active-user">🐱</div>
+                <div class="avatar-circle">🐰</div>
+                <div class="avatar-circle">☁️</div>
+            </div>
+            <div class="controls-group">
+                <button type="button" class="control-btn" onclick="togglePopup('colorPopup')" title="تغيير اللون">🎨</button>
+                <button type="button" class="control-btn" onclick="togglePopup('charPopup')" title="تغيير الشخصية">🎭</button>
+            </div>
+        </header>
+
+        <section id="colorPopup" class="popup-box hidden">
+            <p class="popup-title">🎨 اختر لون الخلفية الباستيل:</p>
+            <div class="color-grid">
+                <button type="button" class="btn-color c1" onclick="setTheme('#FFE4E1', '#FFA07A')">Rose</button>
+                <button type="button" class="btn-color c2" onclick="setTheme('#E3F2FD', '#90CAF9')">Blue</button>
+                <button type="button" class="btn-color c3" onclick="setTheme('#E6E6FA', '#BA55D3')">Lavender</button>
+                <button type="button" class="btn-color c4" onclick="setTheme('#E8F5E9', '#A5D6A7')">Matcha</button>
+                <button type="button" class="btn-color c5" onclick="setTheme('#FFF3E0', '#FFB74D')">Peach</button>
+                <button type="button" class="btn-color c6" onclick="setTheme('#FFFDE7', '#FFF59D')">Lemon</button>
+                <button type="button" class="btn-color c7" onclick="setTheme('#F5F5DC', '#D2B48C')">Beige</button>
+                <button type="button" class="btn-color c8" onclick="setTheme('#FFEBEE', '#FF8A80')">Coral</button>
+                <button type="button" class="btn-color c9" onclick="setTheme('#ECEFF1', '#B0BEC5')">Sage</button>
+                <button type="button" class="btn-color c10" onclick="setTheme('#F3E5F5', '#CE93D8')">Lilac</button>
+            </div>
+        </section>
+
+        <section id="charPopup" class="popup-box hidden">
+            <p class="popup-title">🎭 اختر ثيم الشخصية المفضلة:</p>
+            <div class="char-grid">
+                <button type="button" class="btn-char" onclick="setCharacterTheme('conan')">👓 كونان</button>
+                <button type="button" class="btn-char" onclick="setCharacterTheme('kitty')">🎀 كيتي</button>
+                <button type="button" class="btn-char" onclick="setCharacterTheme('jake')">🐕 جيك</button>
+                <button type="button" class="btn-char" onclick="setCharacterTheme('cinnamoroll')">☁️ سينامونرول</button>
+                <button type="button" class="btn-char" onclick="setCharacterTheme('luffy')">👒 لوفي</button>
+                <button type="button" class="btn-char" onclick="setCharacterTheme('gumball')">🐱 قامبول</button>
+                <button type="button" class="btn-char" onclick="setCharacterTheme('snoopy')">🐶 سنوبي</button>
+                <button type="button" class="btn-char" onclick="setCharacterTheme('maomao')">🧪 ماو ماو</button>
+                <button type="button" class="btn-char" onclick="setCharacterTheme('gojo')">👁️ غوجو</button>
+                <button type="button" class="btn-char" onclick="setCharacterTheme('default')">✨ افتراضي</button>
+            </div>
+        </section>
+
+        <section class="greeting-section">
+            <h2>أهلاً <span id="displayUsername" class="editable-name" onclick="editName()" title="اضغطي لتعديل اسمكِ">..</span>.. 👋🏻</h2>
+            <p class="sub-greeting">المود اليوم روقان؟ ✨</p>
+        </section>
+
+        <section class="circles-grid-container">
+            
+             <div class="menu-item" onclick="window.location.href='shows.html'">          
+                    <div class="circle-btn">
+                    <img id="icon-shows" src="about:blank" alt="shows" class="char-icon hidden">
+                    <span id="emoji-shows">🎬</span>
+                </div>
+                <span class="menu-title">المسلسلات</span>
+            </div>
+            
+             <div class="menu-item" onclick="window.location.href='books.html'">
+                    <div class="circle-btn">
+                    <img id="icon-books" src="about:blank" alt="books" class="char-icon hidden">
+                    <span id="emoji-books">📚</span>
+                </div>
+                <span class="menu-title">الكتب</span>
+            </div>
+            
+            <div class="menu-item" onclick="alert('تفتح لوحة الصور')">
+                <div class="circle-btn">
+                    <img id="icon-photos" src="about:blank" alt="photos" class="char-icon hidden">
+                    <span id="emoji-photos">📸</span>
+                </div>
+                <span class="menu-title">الذكريات</span>
+            </div>
+            
+            <div class="menu-item" onclick="alert('تفتح الرياضة والصحة')">
+                <div class="circle-btn">
+                    <img id="icon-health" src="about:blank" alt="health" class="char-icon hidden">
+                    <span id="emoji-health">🏋🏻‍♀️</span>
+                </div>
+                <span class="menu-title">الصحة</span>
+            </div>
+
+                 <div class="menu-item" onclick="window.location.href='music.html'">
+                    <div class="circle-btn">
+                    <img id="icon-music" src="about:blank" alt="music" class="char-icon hidden">
+                    <span id="emoji-music">🎵</span>
+                </div>
+                <span class="menu-title">الساوند</span>
+            </div>
+
+            <div class="menu-item" onclick="alert('قسم الـ 6 المخطط له')">
+                <div class="circle-btn">
+                    <img id="icon-games" src="about:blank" alt="games" class="char-icon hidden">
+                    <span id="emoji-games">🎮</span>
+                </div>
+                <span class="menu-title">الألعاب</span>
+            </div>
+
+            <div class="menu-item" onclick="alert('قسم الـ 7 المخطط له')">
+                <div class="circle-btn">
+                    <img id="icon-notes" src="about:blank" alt="notes" class="char-icon hidden">
+                    <span id="emoji-notes">📝</span>
+                </div>
+                <span class="menu-title">اليوميات</span>
+            </div>
+
+            </section>
+
+    </div>
+
+    <script>
+        // حفظ الاسم الأول
+        function saveName() {
+            var input = document.getElementById('usernameInput');
+            if (!input) return;
+            var name = input.value.trim();
+            if (!name) return alert('يرجى كتابة الاسم أولاً! 🤍');
+            localStorage.setItem('circleUsername', name);
+            showHomeScreen(name);
+        }
+
+        function showHomeScreen(name) {
+            document.getElementById('nameScreen').style.display = 'none';
+            document.getElementById('homeScreen').classList.remove('hidden');
+            document.getElementById('displayUsername').innerText = name;
+        }
+
+        // تعديل الاسم عند الضغط عليه بشكل واقعي وذكي
+        function editName() {
+            var currentName = document.getElementById('displayUsername').innerText;
+            var newName = prompt('تعديل الاسم:', currentName);
+            if (newName && newName.trim() !== "") {
+                localStorage.setItem('circleUsername', newName.trim());
+                document.getElementById('displayUsername').innerText = newName.trim();
+            }
+        }
+
+        // فتح المنبثقات بشكل منفصل تمنع التداخل (الخيار أ)
+        function togglePopup(popupId) {
+            var popups = ['colorPopup', 'charPopup'];
+            popups.forEach(function(id) {
+                if (id === popupId) {
+                    document.getElementById(id).classList.toggle('hidden');
+                } else {
+                    document.getElementById(id).classList.add('hidden');
+                }
+            });
+        }
+
+        // تغيير ألوان الخلفية والمظهر
+        function setTheme(bgColor, accentColor) {
+            document.documentElement.style.setProperty('--bg-color', bgColor);
+            document.documentElement.style.setProperty('--accent-color', accentColor);
+            localStorage.setItem('myBg', bgColor);
+            localStorage.setItem('myAccent', accentColor);
+        }
+
+        // تركيب ثيم الشخصية والأيقونات والخلفية المتناثرة المكررة
+        function setCharacterTheme(charName) {
+            localStorage.setItem('myCharacter', charName);
+            var bodyElement = document.body;
+            // مصفوفة بكل معرّفات الأقسام الحالية
+            var icons = ['shows', 'books', 'photos', 'health', 'music', 'games', 'notes'];
+            
+            if (charName === 'default' || !charName) {
+                bodyElement.style.backgroundImage = 'none';
+                icons.forEach(function(icon) {
+                    var emj = document.getElementById('emoji-' + icon);
+                    var img = document.getElementById('icon-' + icon);
+                    if (emj && img) { emj.classList.remove('hidden'); img.classList.add('hidden'); }
+                });
+            } else {
+                // تفرش صورة الخلفية المتناثرة وتتكرر بنعومة خلف المظهر
+                bodyElement.style.backgroundImage = "url('" + charName + "_bg.png')";
+                
+                icons.forEach(function(icon) {
+                    var img = document.getElementById('icon-' + icon);
+                    var emj = document.getElementById('emoji-' + icon);
+                    
+                    if (img && emj) {
+                        img.src = charName + '_' + icon + '.png'; 
+                        img.classList.remove('hidden');
+                        emj.classList.add('hidden');
+                    }
+                });
+            }
+        }
+
+        window.onload = function() {
+            var savedBg = localStorage.getItem('myBg');
+            var savedAccent = localStorage.getItem('myAccent');
+            var savedName = localStorage.getItem('circleUsername');
+            var savedChar = localStorage.getItem('myCharacter');
+
+            if (savedBg && savedAccent) setTheme(savedBg, savedAccent);
+            if (savedChar) setCharacterTheme(savedChar);
+
+            if (savedName) {
+                showHomeScreen(savedName);
+            } else {
+                document.getElementById('nameScreen').style.display = 'flex';
+            }
+        };
+    </script>
+</body>
+</html>

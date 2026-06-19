@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shows 🎬</title>
+    <style>
+        :root { --bg-color: #E6E6FA; }
+        body { font-family: 'Segoe UI', Roboto, sans-serif; background-color: var(--bg-color); margin: 0; padding: 0; display: flex; justify-content: center; direction: rtl; }
+        .container { width: 100%; max-width: 420px; min-height: 100vh; padding: 25px 20px; box-sizing: border-box; background: rgba(255, 255, 255, 0.3); backdrop-filter: blur(10px); display: flex; flex-direction: column; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .header h1 { font-size: 1.5rem; margin: 0; color: #1a1a1a; }
+        .back-btn, .add-btn { background: #fff; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .post-box { background: #fff; padding: 20px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .hidden { display: none !important; }
+        .post-box h3 { margin: 0 0 15px 0; font-size: 1rem; color: #333; }
+        .file-upload { border: 2px dashed #ddd; padding: 20px; text-align: center; border-radius: 12px; cursor: pointer; margin-bottom: 15px; color: #666; font-size: 0.9rem; background: #fafafa; }
+        #imagePreview { width: 100%; max-height: 200px; object-fit: cover; border-radius: 12px; margin-bottom: 15px; display: none; }
+        textarea { width: 100%; height: 80px; padding: 12px; border: 1px solid #eee; border-radius: 12px; box-sizing: border-box; resize: none; font-size: 0.95rem; outline: none; font-family: inherit; margin-bottom: 15px; }
+        .stars-rating { display: flex; gap: 5px; font-size: 1.5rem; cursor: pointer; margin-bottom: 20px; direction: ltr; justify-content: flex-end; }
+        .star { color: #ccc; transition: color 0.2s; }
+        .star.active { color: #FFD700; }
+        .submit-btn { background: #222; color: #fff; border: none; width: 100%; padding: 12px; border-radius: 12px; font-size: 1rem; cursor: pointer; }
+        .feed { display: flex; flex-direction: column; gap: 20px; }
+        .post-card { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.03); border: 1px solid rgba(255,255,255,0.7); position: relative; }
+        .post-img { width: 100%; max-height: 350px; object-fit: cover; display: block; }
+        .post-content { padding: 15px; }
+        .post-text { font-size: 0.95rem; color: #222; margin: 0 0 10px 0; line-height: 1.4; }
+        .post-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f5f5f5; padding-top: 10px; margin-top: 10px; }
+        .post-user { font-size: 0.8rem; color: #888; font-weight: 500; }
+        .post-stars { font-size: 1rem; color: #FFD700; }
+        
+        /* أزرار التحكم بالحذف والتعديل للبوست */
+        .post-actions { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; background: rgba(255,255,255,0.85); padding: 5px 8px; border-radius: 20px; backdrop-filter: blur(5px); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .action-btn { background: none; border: none; cursor: pointer; font-size: 0.9rem; padding: 2px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <button type="button" class="back-btn" onclick="goBack()">🔙</button>
+            <h1>مسلسلات 🎬</h1>
+            <button type="button" class="add-btn" onclick="togglePostBox()">➕</button>
+        </header>
+
+        <div id="addPostBox" class="post-box hidden">
+            <h3 id="boxTitle">مشاركة مسلسل جديد 🪄</h3>
+            <div id="uploadArea" class="file-upload" onclick="document.getElementById('fileInput').click()">
+                <span>اختر بوستر المسلسل 📸</span>
+                <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="previewImage(event)">
+            </div>
+            <img id="imagePreview" alt="معاينة البوستر">
+            <textarea id="postReview" placeholder="وش رايكِ بالمسلسل؟ اكتبيه هنا بكل صراحة... ♡"></textarea>
+            <div class="stars-rating" id="starContainer">
+                <span class="star" onclick="setRating(5)">★</span>
+                <span class="star" onclick="setRating(4)">★</span>
+                <span class="star" onclick="setRating(3)">★</span>
+                <span class="star" onclick="setRating(2)">★</span>
+                <span class="star" onclick="setRating(1)">★</span>
+            </div>
+            <button type="button" class="submit-btn" id="saveBtn" onclick="publishPost()">نشر في الحلقة ✨</button>
+        </div>
+
+        <div class="feed" id="showsFeed"></div>
+    </div>
+
+    <script>
+        var selectedRating = 0;
+        var uploadedImageBase64 = "";
+        var editingPostId = null; // لمعرفة هل نحن في وضع التعديل
+
+        if(localStorage.getItem('myBg')) { document.documentElement.style.setProperty('--bg-color', localStorage.getItem('myBg')); }
+        function goBack() { window.location.href = 'Home.html'; }
+        
+        function togglePostBox() { 
+            document.getElementById('addPostBox').classList.toggle('hidden'); 
+            if(document.getElementById('addPostBox').classList.contains('hidden')) {
+                resetForm();
+            }
+        }
+
+        function setRating(rating) {
+            selectedRating = rating;
+            var stars = document.querySelectorAll('.star');
+            stars.forEach(function(star, index) {
+                var starValue = 5 - index;
+                if(starValue <= rating) { star.classList.add('active'); } 
+                else { star.classList.remove('active'); }
+            });
+        }
+
+        function previewImage(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedImageBase64 = e.target.result;
+                var preview = document.getElementById('imagePreview');
+                preview.src = uploadedImageBase64;
+                preview.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function publishPost() {
+            var reviewText = document.getElementById('postReview').value.trim();
+            var username = localStorage.getItem('circleUsername') || 'جميلة من الحلقة';
+
+            if (!uploadedImageBase64) return alert('يرجى اختيار بوستر المسلسل أولاً! 🎬');
+            if (!reviewText) return alert('اكتبي رأيكِ بالمسلسل! ✍🏻');
+            if (selectedRating === 0) return alert('اعطي المسلسل تقييم بالنجوم! ⭐');
+
+            var currentPosts = JSON.parse(localStorage.getItem('showsPosts')) || [];
+
+            if (editingPostId) {
+                // وضع التعديل: نحدث البوست القديم
+                currentPosts = currentPosts.map(function(p) {
+                    if(p.id === editingPostId) {
+                        p.text = reviewText;
+                        p.rating = selectedRating;
+                        p.image = uploadedImageBase64;
+                    }
+                    return p;
+                });
+                editingPostId = null;
+            } else {
+                // وضع إضافة بوست جديد
+                var newPost = { id: Date.now(), user: username, image: uploadedImageBase64, text: reviewText, rating: selectedRating };
+                currentPosts.unshift(newPost);
+            }
+
+            localStorage.setItem('showsPosts', JSON.stringify(currentPosts));
+            resetForm();
+            document.getElementById('addPostBox').classList.add('hidden');
+            loadPosts();
+        }
+
+        function resetForm() {
+            document.getElementById('postReview').value = "";
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('imagePreview').src = "";
+            document.getElementById('boxTitle').innerText = "مشاركة مسلسل جديد 🪄";
+            document.getElementById('saveBtn').innerText = "نشر في الحلقة ✨";
+            document.getElementById('uploadArea').style.display = 'block';
+            uploadedImageBase64 = "";
+            setRating(0);
+            editingPostId = null;
+        }
+
+        // دالة حذف البوست
+        function deletePost(id) {
+            if(confirm("متأكدة تبين تحذفين هالتوصية للمسلسل؟ 🥺")) {
+                var currentPosts = JSON.parse(localStorage.getItem('showsPosts')) || [];
+                currentPosts = currentPosts.filter(function(p) { return p.id !== id; });
+                localStorage.setItem('showsPosts', JSON.stringify(currentPosts));
+                loadPosts();
+            }
+        }
+
+        // دالة تشغيل وضع التعديل
+        function editPost(id) {
+            var currentPosts = JSON.parse(localStorage.getItem('showsPosts')) || [];
+            var post = currentPosts.find(function(p) { return p.id === id; });
+            if(!post) return;
+
+            editingPostId = id;
+            document.getElementById('postReview').value = post.text;
+            uploadedImageBase64 = post.image;
+            
+            var preview = document.getElementById('imagePreview');
+            preview.src = post.image;
+            preview.style.display = 'block';
+
+            document.getElementById('boxTitle').innerText = "تعديل بوست المسلسل ✏️";
+            document.getElementById('saveBtn').innerText = "حفظ التعديلات 💾";
+            setRating(post.rating);
+            
+            document.getElementById('addPostBox').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function loadPosts() {
+            var feed = document.getElementById('showsFeed');
+            feed.innerHTML = "";
+            var posts = JSON.parse(localStorage.getItem('showsPosts')) || [];
+
+            if (posts.length === 0) {
+                feed.innerHTML = "<p style='text-align:center; color:#666; font-size:0.9rem; margin-top:20px;'>لا توجد مسلسلات منشورة بعد. كوني الأولى! 🍿</p>";
+                return;
+            }
+
+            posts.forEach(function(post) {
+                var starsString = "★".repeat(post.rating) + "☆".repeat(5 - post.rating);
+                var card = document.createElement('div');
+                card.className = 'post-card';
+                card.innerHTML = 
+                    "<div class='post-actions'>" +
+                        "<button class='action-btn' onclick='editPost(" + post.id + ")' title='تعديل'>✏️</button>" +
+                        "<button class='action-btn' onclick='deletePost(" + post.id + ")' title='حذف'>🗑️</button>" +
+                    "</div>" +
+                    "<img class='post-img' src='" + post.image + "' alt='Poster'>" +
+                    "<div class='post-content'>" +
+                        "<p class='post-text'>" + post.text + "</p>" +
+                        "<div class='post-footer'>" +
+                            "<span class='post-user'>بواسطة: " + post.user + " ♡</span>" +
+                            "<span class='post-stars'>" + starsString + "</span>" +
+                        "</div>" +
+                    "</div>";
+                feed.appendChild(card);
+            });
+        }
+
+        window.onload = loadPosts;
+    </script>
+</body>
+</html>
